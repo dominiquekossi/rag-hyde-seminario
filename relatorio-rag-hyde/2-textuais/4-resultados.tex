@@ -1,0 +1,29 @@
+\chapter{Resultados e Discussão}
+\label{chap:resultados}
+
+% TODO: Apresentar as métricas de desempenho do modelo, testes de significância, ablações e comparação com o artigo original do HyDE (Critério 1.4 do guia).
+...
+
+\section{Linha de Base na SciFact}
+\label{sec:resultados-scifact}
+
+% TODO: Inserir tabela com resultados_baseline_scifact.csv (BM25, Denso Contriever/mE5, HyDE Contriever/mE5) e significancia_baseline_scifact.csv. Discutir tendência frente ao artigo de Gao et al. (2022) e custo de tempo de geração LLM (268,4 s no lote).
+...
+
+\section{Estudos de Ablação}
+\label{sec:resultados-ablacoes}
+
+% TODO: Inserir dados de ablacoes_baseline_scifact.csv (1 a 8 passagens; com consulta vs sem consulta) e discutir o ponto ótimo (4 passagens com mE5-small: nDCG@10 = 0,716).
+...
+
+\section{Avaliação em Língua Portuguesa no Subconjunto do Quati}
+\label{sec:resultados-quati}
+
+% TODO: Inserir tabela com resultados_quati_subconjunto.csv e significancia_quati_subconjunto.csv. Discutir HyDE-PT (0,5728) vs HyDE-EN-instr (0,5347) vs Denso (0,5276) vs BM25 (0,4255), ressaltando que o subconjunto não é diretamente comparável aos números absolutos do artigo do Quati.
+...
+
+\section{Análise Qualitativa e Demonstração na Aplicação Web}
+\label{sec:analise-qualitativa}
+
+% TODO: Apresentar exemplos qualitativos dos notebooks (casos em que o HyDE melhora e casos em que piora) e capturas/observações da interface Gradio (latência de ~8 s na T4 vs >300 s em CPU).
+...

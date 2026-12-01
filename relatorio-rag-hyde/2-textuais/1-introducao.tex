@@ -1,0 +1,44 @@
+\chapter{Introdução}
+\label{cap:introducao}
+
+Sistemas de busca, verificação de fatos e arquiteturas de Geração Aumentada por Recuperação (\gls{RAG}) dependem da recuperação de informação (\gls{RI}) sobre grandes coleções textuais. Métodos lexicais clássicos, como o \gls{BM25} \cite{robertson2009bm25}, apoiam-se na correspondência exata entre os termos da consulta e os termos dos documentos. Quando a pergunta do usuário emprega sinônimos, paráfrases ou formulações distintas daquelas presentes no texto de origem, ocorre o problema conhecido como incompatibilidade lexical (\textit{vocabulary mismatch}), reduzindo a capacidade de recuperação do sistema \cite{manning2008ir}.
+
+Para contornar essa limitação, modelos de busca densa (\textit{dense retrieval}) baseados em redes neurais profundas codificam consultas e documentos em vetores contínuos de mesma dimensão, permitindo a comparação por similaridade semântica \cite{karpukhin2020dpr}. Embora superem abordagens puramente lexicais quando treinados com grandes volumes de pares rotulados de pergunta e resposta, esses modelos perdem desempenho em cenários \textit{zero-shot}, nos quais não há dados de relevância rotulados para o domínio ou idioma alvo \cite{thakur2021beir}. Esse obstáculo é mais acentuado em língua portuguesa e em domínios especializados, onde a construção manual de conjuntos de treinamento anotados envolve custo elevado.
+
+Como alternativa para cenários sem rótulos de relevância, \citeonline{gao2022hyde} propuseram o método \textit{Hypothetical Document Embeddings} (\gls{HyDE}). Em vez de codificar diretamente a consulta curta do usuário para buscar no índice vetorial, o método utiliza um Grande Modelo de Linguagem (\gls{LLM}) para gerar passagens hipotéticas que responderiam à pergunta formulada. Ainda que essas passagens possam conter imprecisões factuais, elas tendem a reproduzir o vocabulário técnico e o estilo discursivo dos documentos reais da coleção. Ao calcular a média entre o vetor da consulta e os vetores das passagens geradas, o \gls{HyDE} aproxima a representação da busca da região semântica ocupada pelos documentos relevantes, sem exigir ajuste fino supervisionado do recuperador.
+
+Por se tratar de uma abordagem \textit{zero-shot}, o fluxo implementado neste trabalho não realiza treinamento supervisionado com pares de relevância sobre as bases avaliadas, apoiando-se exclusivamente em modelos de aprendizagem profunda pré-treinados. Na etapa de codificação densa, utilizam-se dois encoders: o \texttt{facebook/contriever} \cite{izacard2022contriever}, pré-treinado de forma não supervisionada por aprendizagem contrastiva sobre textos da Wikipédia e do corpus CCNet em inglês, e o \texttt{intfloat/multilingual-e5-small} \cite{wang2024me5}, pré-treinado por aprendizagem contrastiva em pares textuais multilíngues de larga escala e ajustado para mais de cem idiomas, incluindo inglês e português. Na etapa de geração de passagens hipotéticas e de resposta final, emprega-se o modelo \texttt{Qwen/Qwen2.5-1.5B-Instruct} \cite{qwen2024qwen25}, um \gls{LLM} de 1,5 bilhão de parâmetros pré-treinado em corpora multilíngues e ajustado por instruções. A avaliação experimental ocorre sobre duas bases de dados: a SciFact \cite{wadden2020scifact}, composta por 300 afirmações científicas em inglês e 5.183 resumos do benchmark \gls{BEIR} \cite{thakur2021beir}, e um subconjunto da base Quati \cite{bueno2024quati}, em português brasileiro, formado por 49 consultas nativas e 21.843 passagens com julgamentos de relevância gerados por \gls{LLM}.
+
+Diante desse contexto, este trabalho realiza a reprodução experimental controlada do \gls{HyDE}, compara seu desempenho frente ao \gls{BM25} e à busca densa convencional com testes de significância estatística e ablações, investiga sua adaptação para a língua portuguesa e integra o pipeline completo em uma aplicação web interativa com geração de respostas baseada em \gls{RAG}.
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+A seguir são apresentados o objetivo geral e os objetivos específicos que conduzem o desenvolvimento deste trabalho.
+
+\subsection{Objetivo Geral}
+\label{sec:objetivo-geral}
+
+Reproduzir, avaliar estatisticamente e adaptar para a língua portuguesa o método \textit{Hypothetical Document Embeddings} (\gls{HyDE}) aplicado à recuperação de informação \textit{zero-shot}, integrando-o a uma aplicação web de Geração Aumentada por Recuperação (\gls{RAG}) com modelos abertos de aprendizagem profunda.
+
+\subsection{Objetivos Específicos}
+\label{sec:objetivos-especificos}
+
+\begin{enumerate}
+    \item \textbf{Reproduzir a linha de base na SciFact}: implementar e comparar os métodos \gls{BM25}, busca densa e \gls{HyDE} utilizando os encoders \texttt{Contriever} e \texttt{multilingual-e5-small} e o modelo gerador \texttt{Qwen2.5-1.5B-Instruct}, mensurando \gls{nDCG}@10 e \textit{Recall}@100;
+    \item \textbf{Avaliar significância estatística e ablações}: aplicar testes pareados por consulta (intervalo de confiança por \textit{bootstrap}, teste t pareado e teste de Wilcoxon), além de verificar o efeito do número de passagens hipotéticas e da inclusão do vetor da consulta original na média;
+    \item \textbf{Adaptar e validar o método em língua portuguesa}: estruturar um subconjunto da base Quati no formato \gls{BEIR} e comparar o desempenho do \gls{HyDE} com instruções de \textit{prompt} em português e em inglês frente ao \gls{BM25} e à busca densa;
+    \item \textbf{Construir uma aplicação web de demonstração}: desenvolver o módulo central de busca e geração (\texttt{rag\_core.py}) e a interface web em Gradio (\texttt{app.py}), permitindo comparar lado a lado a busca densa e o \gls{HyDE}, inspecionar as passagens hipotéticas geradas e visualizar a resposta produzida exclusivamente a partir dos documentos recuperados.
+\end{enumerate}
+
+\section{Justificativa}
+\label{sec:justificativa}
+
+Em sistemas \gls{RAG}, a qualidade da resposta gerada depende diretamente da etapa de recuperação: se os trechos pertinentes não alcançam as primeiras posições do ranqueamento, o modelo gerador tende a produzir respostas incompletas ou imprecisas \cite{lewis2020rag}. Ancorar modelos generativos em documentos verificáveis exige, portanto, um recuperador capaz de lidar com consultas formuladas de maneira diversa do texto-fonte.
+
+Em aplicações em língua portuguesa, a escassez de dados rotulados de relevância dificulta o treinamento de recuperadores densos específicos para cada domínio. Avaliar se o \gls{HyDE} mantém ganhos consistentes em português utilizando um \gls{LLM} compacto de 1,5 bilhão de parâmetros e um encoder multilíngue leve oferece evidência prática sobre a viabilidade do método sob restrições reais de memória e processamento, como em ambientes gratuitos de \gls{GPU} T4. A disponibilização de uma interface web reproduzível também torna mensurável o custo computacional da geração de passagens hipotéticas em contraste com a busca densa direta.
+
+\section{Estrutura do Trabalho}
+\label{sec:estrutura-trabalho}
+
+O restante deste relatório está organizado em quatro capítulos. O Capítulo \ref{cap:fundamentacao-teorica} apresenta a revisão da literatura, cobrindo a transição da busca lexical para a busca densa, a arquitetura \gls{RAG}, o funcionamento do \gls{HyDE} e os benchmarks de avaliação em inglês e português. O Capítulo \ref{cap:metodologia} detalha a metodologia adotada, a configuração dos modelos, a construção dos experimentos e a arquitetura da aplicação web. O Capítulo \ref{chap:resultados} expõe os resultados quantitativos, os testes de significância, as ablações e a análise qualitativa obtida nas bases SciFact e Quati. Por fim, o Capítulo \ref{chap:conclusoes-e-trabalhos-futuros} sintetiza as conclusões do trabalho, suas limitações e os encaminhamentos para estudos futuros.

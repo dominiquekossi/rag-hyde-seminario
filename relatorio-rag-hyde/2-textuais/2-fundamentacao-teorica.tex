@@ -1,0 +1,70 @@
+\chapter{Revisão da Literatura}
+\label{cap:fundamentacao-teorica}
+
+Este capítulo apresenta a revisão bibliográfica da linha de pesquisa em Processamento de Linguagem Natural (\gls{PLN}) e Recuperação de Informação (\gls{RI}) baseada em aprendizagem profunda. São abordados os fundamentos da busca lexical e da busca densa, a arquitetura \gls{RAG}, a formulação do método \gls{HyDE} e os conjuntos de dados e métricas utilizados para avaliação em inglês e em língua portuguesa.
+
+\section{Da Busca Lexical à Busca Densa}
+\label{sec:busca-lexical-densa}
+
+Os sistemas tradicionais de recuperação de informação apoiam-se em índices invertidos e funções de pontuação baseadas na frequência dos termos. Entre essas funções, o \gls{BM25} (\textit{Best Matching 25}), consolidado por \citeonline{robertson2009bm25}, permanece como referência padrão por combinar frequência do termo no documento, frequência inversa nos documentos da coleção e normalização pelo comprimento do texto. Apesar da baixa latência e da facilidade de implantação, o \gls{BM25} opera estritamente no nível lexical: consultas e documentos que expressam o mesmo conceito por meio de palavras distintas não recebem pontuação de correspondência \cite{manning2008ir}.
+
+Com a introdução da arquitetura \textit{Transformer} \cite{vaswani2017attention} e de modelos pré-treinados bidirecionais como o BERT \cite{devlin2019bert}, a recuperação de informação passou a incorporar representações vetoriais densas. Na arquitetura de codificador duplo (\textit{bi-encoder}), popularizada pelo \textit{Dense Passage Retrieval} (DPR) \cite{karpukhin2020dpr}, um modelo codifica a consulta $q$ e os documentos $d$ de forma independente em vetores de baixa dimensão, permitindo pré-computar o índice vetorial da coleção e ranquear candidatos via produto escalar ou similaridade do cosseno.
+
+Entretanto, modelos densos treinados de forma supervisionada em uma base específica sofrem queda de generalização quando aplicados a novos domínios sem ajuste fino, conforme demonstrado pelo benchmark \gls{BEIR} \cite{thakur2021beir}. Em diversos conjuntos desse benchmark, o \gls{BM25} iguala ou supera recuperadores densos supervisionados em regime \textit{zero-shot}. Para mitigar essa dependência de rótulos humanos, surgiram abordagens de pré-treinamento contrastivo não supervisionado, como o \texttt{Contriever} \cite{izacard2022contriever}, que constrói pares positivos por recorte de passagens no mesmo documento e aprende representações transferíveis sem anotações manuais. Na mesma direção, a família \textit{Multilingual E5} (\gls{mE5}) \cite{wang2024me5} emprega treinamento contrastivo em grande escala sobre pares textuais de mais de cem idiomas, utilizando prefixos explícitos (\texttt{query: } e \texttt{passage: }) para diferenciar assimetricamente consultas e documentos no mesmo espaço vetorial.
+
+\section{Geração Aumentada por Recuperação (RAG)}
+\label{sec:rag}
+
+Grandes Modelos de Linguagem (\glspl{LLM}) armazenam conhecimento factual nos parâmetros da rede durante o pré-treinamento, mas apresentam limitações conhecidas: o conhecimento torna-se estático após o corte temporal do treinamento, a atualização de fatos exige retreinamento custoso e o modelo pode gerar afirmações plausíveis porém incorretas, fenômeno denominado alucinação \cite{lewis2020rag}.
+
+A arquitetura de Geração Aumentada por Recuperação (\gls{RAG}), formalizada por \citeonline{lewis2020rag}, mitiga esses problemas ao acoplar um componente recuperador não paramétrico a um modelo gerador paramétrico. Dada uma entrada do usuário, o recuperador seleciona os $k$ trechos mais relevantes de uma base documental externa; em seguida, esses trechos são concatenados ao \textit{prompt} de entrada do \gls{LLM}, que sintetiza a resposta condicionada às evidências recuperadas.
+
+Em sistemas \gls{RAG}, a etapa de recuperação funciona como gargalo direto de desempenho. Caso o recuperador falhe em posicionar os documentos pertinentes entre os $k$ primeiros resultados, o modelo gerador recebe contexto insuficiente ou ruidoso, comprometendo a confiabilidade da resposta final mesmo quando o \gls{LLM} possui alta capacidade de redação.
+
+\section{Hypothetical Document Embeddings (HyDE)}
+\label{sec:hyde}
+
+O método \textit{Hypothetical Document Embeddings} (\gls{HyDE}), proposto por \citeonline{gao2022hyde}, ataca o problema da busca densa \textit{zero-shot} sem alterar os pesos do encoder nem exigir pares rotulados de treinamento. A motivação central parte da assimetria estrutural entre consulta e documento: uma consulta costuma ser curta e interrogativa, enquanto o documento relevante é mais longo, declarativo e rico em termos específicos do domínio.
+
+Para reduzir essa distância no espaço de representação, o \gls{HyDE} decompõe a busca em duas etapas. Primeiro, um \gls{LLM} instruído por \textit{prompt} gera $N$ passagens hipotéticas $\{h_1, h_2, \dots, h_N\}$ que responderiam à consulta $q$. Segundo, um encoder denso não supervisionado ou pré-treinado mapeia cada passagem hipotética e a própria consulta para o espaço vetorial, calculando o vetor de busca resultante $v$ como a média aritmética dessas representações:
+
+\begin{equation}
+\label{eq:hyde-media}
+v = \frac{1}{N + 1} \left( E_q(q) + \sum_{i=1}^{N} E_d(h_i) \right)
+\end{equation}
+
+\noindent em que $E_q(\cdot)$ e $E_d(\cdot)$ correspondem às funções de codificação de consulta e de documento do encoder utilizado. Segundo \citeonline{gao2022hyde}, embora as passagens hipotéticas possam conter imprecisões factuais geradas pelo \gls{LLM}, o codificador denso atua como filtro de perda de informação: os detalhes falsos tendem a ser atenuados na projeção vetorial, enquanto o vocabulário técnico e os padrões semânticos compartilhados com os documentos reais permanecem preservados.
+
+No trabalho original, \citeonline{gao2022hyde} avaliaram o método com modelos geradores de grande porte, como o \texttt{InstructGPT} (\texttt{text-davinci-003}), e o encoder \texttt{Contriever}, obtendo ganhos expressivos sobre o \gls{BM25} e sobre o próprio \texttt{Contriever} sem \gls{HyDE} em diversas tarefas do \gls{BEIR}. Na literatura recente, modelos abertos e compactos como a família \texttt{Qwen2.5} \cite{qwen2024qwen25} permitem executar a geração de passagens localmente em hardware modesto, viabilizando a reprodução e a implantação do método sem dependência de \glspl{API} comerciais, ao custo de maior latência por consulta em comparação à busca densa direta.
+
+\section{Avaliação em Recuperação de Informação e Bases em Português}
+\label{sec:avaliacao-e-quati}
+
+A avaliação padronizada de recuperadores \textit{zero-shot} apoia-se em métricas de ranqueamento sensíveis à posição e à cobertura dos resultados. O Ganho Cumulativo Descontado Normalizado nos dez primeiros resultados (\gls{nDCG}@10) mede a qualidade do ordenamento atribuindo peso maior a documentos relevantes nas posições iniciais e suportando escalas graduadas de relevância \cite{manning2008ir}. Complementarmente, a revocação nos cem primeiros resultados (\textit{Recall}@100) indica a fração de documentos relevantes recuperados no topo da lista, avaliando a capacidade de cobertura antes de eventuais etapas de reordenamento.
+
+Entre as bases do \gls{BEIR} \cite{thakur2021beir}, a SciFact \cite{wadden2020scifact} concentra-se na verificação de afirmações científicas em inglês contra um corpus de resumos biomédicos, constituindo um cenário exigente de vocabulário técnico especializado. Em língua portuguesa, entretanto, o desenvolvimento de recuperadores enfrenta historicamente a carência de conjuntos de avaliação nativos com consultas reais. Buscando superar essa carência, \citeonline{bueno2024quati} construíram a base Quati a partir de consultas formuladas por falantes nativos de português brasileiro, passagens extraídas de páginas web brasileiras curadas e julgamentos de relevância graduados (escala de 0 a 3) gerados por \glspl{LLM} com concordância comparável à anotação humana.
+
+A Tabela \ref{tab:comparativo-metodos} sintetiza as características dos principais paradigmas de recuperação revisados nesta seção.
+
+\begin{table}[h!]
+	\centering
+	\Caption{\label{tab:comparativo-metodos} Comparativo entre paradigmas de recuperação de informação}
+	\UFCtab{}{
+		{\scriptsize \setlength{\tabcolsep}{3pt}
+		\begin{tabular}{p{3.2cm}cccc}
+			\toprule
+			\textbf{Paradigma} & \textbf{Tipo de sinal} & \textbf{Exige rótulos no alvo} & \textbf{Uso de LLM na busca} & \textbf{Latência por consulta} \\
+			\midrule \midrule
+			BM25 \cite{robertson2009bm25} & Lexical esparso & Não & Não & Muito baixa \\
+			Denso supervisionado \cite{karpukhin2020dpr} & Semântico denso & Sim & Não & Baixa \\
+			Denso \textit{zero-shot} \cite{izacard2022contriever,wang2024me5} & Semântico denso & Não & Não & Baixa \\
+			\midrule
+			\textbf{HyDE} \cite{gao2022hyde} & \textbf{Semântico via hipóteses} & \textbf{Não} & \textbf{Sim} & \textbf{Moderada / Alta} \\
+			\bottomrule
+		\end{tabular}}
+	}{
+		\Fonte{elaborado pelo autor (2026).}
+	}
+\end{table}
+
+Conforme resumido na Tabela \ref{tab:comparativo-metodos}, o \gls{HyDE} diferencia-se dos demais métodos por combinar operação \textit{zero-shot} com expansão semântica via \gls{LLM}, trocando parte da baixa latência da busca vetorial direta por maior alinhamento entre consulta e documento.

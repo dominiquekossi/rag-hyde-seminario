@@ -1,0 +1,79 @@
+\documentclass[
+    a4paper,          % Tamanho da folha A4
+    12pt,             % Tamanho da fonte 12pt
+    chapter=TITLE,    % Todos os capitulos devem ter caixa alta
+    section=Title,    % Todas as secoes devem ter caixa alta somente na primeira letra
+    subsection=Title, % Todas as subsecoes devem ter caixa alta somente na primeira letra
+    oneside,          % Usada para impressao em apenas uma face do papel
+    english,          % Hifenizacoes em ingles
+    brazil,           % Ultimo idioma eh o idioma padrao do documento
+    fleqn             % Equacoes alinhadas a esquerda
+]{abntex2}
+
+\input{lib/preambulo}
+
+\setlength{\mathindent}{0pt}
+
+\trabalhoacademico{tccgraduacao}
+
+\ies{Universidade Federal do Ceará}
+\iessigla{UFC}
+\centro{Campus de Sobral}
+\departamento{Curso de Engenharia de Computação}
+\graduacaoem{Engenharia de Computação}
+\habilitacao{bacharel}
+
+\autor{Anderson Ferreira Almeida \\ Joaquim Gregório da Silva Neto \\ Kossi Sedjro Mawuli Dominique}
+\titulo{Recuperação de informação zero-shot com documentos hipotéticos (HyDE): reprodução experimental, adaptação para a língua portuguesa e aplicação web em arquitetura RAG}
+\data{2026}
+\local{Sobral}
+
+\dataaprovacao{}
+
+\orientador{Jonas Carvalho Fortes}
+\orientadories{Universidade Federal do Ceará (UFC)}
+\orientadorcentro{Campus de Sobral}
+\orientadorfeminino{nao}
+
+\coorientador{}
+\coorientadories{}
+\coorientadorcentro{}
+\coorientadorfeminino{nao}
+
+\membrodabancadois{}
+\membrodabancadoiscentro{}
+\membrodabancadoisies{}
+\membrodabancatres{}
+\membrodabancatrescentro{}
+\membrodabancatresies{}
+\membrodabancaquatro{}
+\membrodabancaquatrocentro{}
+\membrodabancaquatroies{}
+
+\begin{document}
+
+	% Elementos pré-textuais
+	\imprimircapa
+	\imprimirfolhaderosto{}
+	\imprimirresumo{1-pre-textuais/resumo}
+	\imprimirabstract{1-pre-textuais/abstract}
+	\renewcommand*\listfigurename{Lista de Figuras}
+	\imprimirlistadeilustracoes
+	\imprimirlistadetabelas
+	\imprimirlistadeabreviaturasesiglas
+	\imprimirsumario
+
+	\setcounter{table}{0}
+
+	% Elementos textuais
+	\textual
+	\input{2-textuais/1-introducao}
+	\input{2-textuais/2-fundamentacao-teorica}
+	\input{2-textuais/3-metodologia}
+	\input{2-textuais/4-resultados}
+	\input{2-textuais/5-conclusao}
+
+	% Elementos pós-textuais
+	\bibliography{3-pos-textuais/referencias}
+
+\end{document}

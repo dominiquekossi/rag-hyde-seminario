@@ -1,0 +1,29 @@
+\chapter{Metodologia}
+\label{cap:metodologia}
+
+% TODO: Descrever detalhadamente como o trabalho foi conduzido pela equipe (Critério 1.4 do guia).
+...
+
+\section{Ambiente Experimental e Modelos Utilizados}
+\label{sec:ambiente-modelos}
+
+% TODO: Detalhar execução no Google Colab (GPU T4), bibliotecas, encoders (facebook/contriever e intfloat/multilingual-e5-small com prefixos query:/passage:), LLM (Qwen/Qwen2.5-1.5B-Instruct, 4 passagens, max 200 tokens, temperatura 0,7, semente 42) e BM25 (rank_bm25).
+...
+
+\section{Bases de Dados e Protocolo de Avaliação}
+\label{sec:bases-protocolo}
+
+% TODO: Detalhar SciFact (300 consultas, 5.183 documentos BEIR) e construção do subconjunto do Quati (49 consultas, 21.843 passagens: todas as julgadas + 20.000 distratores em formato BEIR). Explicar métricas (nDCG@10 e Recall@100) e testes estatísticos pareados (bootstrap 10.000 reamostragens, teste t pareado e Wilcoxon).
+...
+
+\section{Adaptação de Prompts e Estudos de Ablação}
+\label{sec:prompts-ablacoes}
+
+% TODO: Documentar os prompts usados na SciFact (inglês, original do HyDE) e no Quati (HyDE-PT vs HyDE-EN-instr), além das ablações de número de passagens (1 a 8) e inclusão ou não da consulta original na média vetorial.
+...
+
+\section{Arquitetura da Aplicação Web RAG}
+\label{sec:arquitetura-app}
+
+% TODO: Descrever o módulo rag_core.py (carregamento, cache em .npy, geração de passagens, busca densa/HyDE e geração de resposta RAG) e a interface Gradio em app.py (comparação lado a lado, tempos de execução e inspeção das passagens hipotéticas).
+...
