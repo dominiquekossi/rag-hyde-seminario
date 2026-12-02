@@ -1,11 +1,27 @@
 \chapter{Conclusão}
 \label{chap:conclusoes-e-trabalhos-futuros}
 
-% TODO: Sintetizar as conclusões a partir das discussões dos resultados, apontar limitações e trabalhos futuros (Critério 1.4 do guia).
-...
+Este trabalho reproduziu o \gls{HyDE} com modelos abertos e pequenos, avaliou o método com testes estatísticos e ablações, testou-o em português e o integrou a uma aplicação web de \gls{RAG}.
+
+Na SciFact, o \gls{HyDE} elevou o \gls{nDCG}@10 de 0,649 para 0,677 com o Contriever e de 0,677 para 0,716 com o mE5-small. O ganho com o mE5 é estatisticamente confiável (p = 0,005), e o ganho com o Contriever não é significativo a 5\%. As ablações mostram que a consulta original precisa entrar na média e que mais de 2 a 4 passagens não trazem ganho.
+
+Em português, em um subconjunto do Quati, o \gls{HyDE} com \textit{prompt} em português elevou o \gls{nDCG}@10 de 0,528 para 0,573. O \textit{prompt} em português foi melhor que o \textit{prompt} com instrução em inglês, e a aplicação web usa o \textit{prompt} em português. Esse ganho é o mais frágil dos nossos resultados: ele passa no teste a 5\%, mas não passaria com correção para comparações múltiplas.
+
+Em resumo, o \gls{HyDE} ajudou a busca com um \gls{LLM} pequeno, mas o ganho é modesto, e o método tem custo extra de geração a cada consulta.
 
 \section{Limitações e Trabalhos Futuros}
 \label{sec:limitacoes-trabalhos-futuros}
 
-% TODO: Listar limitações documentadas no README (subconjunto do Quati com julgamentos por LLM e 49 consultas, única semente para geração de passagens, ausência de avaliação automática da resposta gerada pelo RAG, p-valores sem correção para comparações múltiplas) e próximos passos.
-...
+Os resultados têm limites:
+
+\begin{itemize}
+    \item Só duas bases (a SciFact, de ciência em inglês, e um subconjunto do Quati, em português) e uma única geração de passagens, com temperatura 0,7, em cada uma. Outra semente pode mudar os números.
+    \item O Quati tem poucas consultas (49), e o subconjunto (21.843 passagens) não é o corpus completo. A busca fica mais fácil, e os valores não são comparáveis com os do artigo do Quati.
+    \item Os julgamentos de relevância do Quati foram feitos por um \gls{LLM}, não por pessoas.
+    \item Os p-valores não têm correção para comparações múltiplas, e o melhor ponto da ablação (4 passagens) pode ser sorte da amostra.
+    \item O \gls{LLM} pequeno às vezes recusa a tarefa ou escreve fora do assunto.
+    \item Não avaliamos automaticamente a qualidade da resposta gerada pelo \gls{RAG}, apenas a etapa de busca.
+    \item O tempo do app foi medido em uma única consulta.
+\end{itemize}
+
+Como trabalho futuro, propomos repetir os experimentos com outras sementes, testar um \gls{LLM} maior, rodar no corpus completo do Quati e avaliar a resposta final do \gls{RAG}.

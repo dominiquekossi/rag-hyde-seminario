@@ -1,29 +1,145 @@
 \chapter{Resultados e Discussão}
 \label{chap:resultados}
 
-% TODO: Apresentar as métricas de desempenho do modelo, testes de significância, ablações e comparação com o artigo original do HyDE (Critério 1.4 do guia).
-...
+Este capítulo apresenta as métricas, os testes de significância, as ablações e a análise qualitativa, e depois discute os resultados frente ao artigo original do \gls{HyDE}.
 
 \section{Linha de Base na SciFact}
 \label{sec:resultados-scifact}
 
-% TODO: Inserir tabela com resultados_baseline_scifact.csv (BM25, Denso Contriever/mE5, HyDE Contriever/mE5) e significancia_baseline_scifact.csv. Discutir tendência frente ao artigo de Gao et al. (2022) e custo de tempo de geração LLM (268,4 s no lote).
-...
+A Tabela \ref{tab:scifact} mostra os resultados nas 300 consultas da SciFact. O \gls{HyDE} ficou acima da busca densa simples nos dois encoders e nas duas métricas. O melhor resultado foi o \gls{HyDE} com mE5-small, com \gls{nDCG}@10 de 0,716.
+
+\begin{table}[h!]
+	\centering
+	\Caption{\label{tab:scifact} Resultados na SciFact (300 consultas)}
+	\UFCtab{}{
+		{\small
+		\begin{tabular}{lcccc}
+			\toprule
+			\textbf{Método} & \textbf{nDCG@10} & \textbf{Recall@100} & \textbf{Busca (s)} & \textbf{Geração (s)} \\
+			\midrule \midrule
+			BM25 & 0,652 & 0,873 & 12,7 & -- \\
+			Denso (Contriever) & 0,649 & 0,926 & 141,0 & -- \\
+			Denso (mE5-small) & 0,677 & 0,925 & 51,8 & -- \\
+			HyDE (Contriever) & 0,677 & 0,955 & 21,3 & 268,4 \\
+			HyDE (mE5-small) & \textbf{0,716} & 0,938 & 8,3 & 268,4 \\
+			\bottomrule
+		\end{tabular}}
+	}{
+		\Fonte{elaborado pelo autor (2026). O tempo de geração das passagens, de 268,4 s, vale para as duas linhas de HyDE.}
+	}
+\end{table}
+
+O ganho do \gls{HyDE} sobre a busca densa foi de +0,028 com o Contriever e de +0,039 com o mE5 em \gls{nDCG}@10. O \gls{BM25} ficou próximo do Contriever denso (0,652 contra 0,649), o que é conhecido no \gls{BEIR} \cite{thakur2021beir}. Os modelos densos cobrem mais documentos relevantes que o \gls{BM25} (\textit{Recall}@100 de cerca de 0,93 contra 0,87).
+
+A coluna de tempo de busca não permite comparar velocidade entre a busca densa e o \gls{HyDE}, porque o tempo da busca densa inclui codificar os 5.183 documentos e o do \gls{HyDE} não. O custo real do \gls{HyDE} é a geração: cerca de 0,9 s por consulta em lotes de 16 (268 s para 300 consultas).
+
+\subsection{Significância estatística}
+
+A Tabela \ref{tab:signif-scifact} mostra os testes pareados. Com o mE5, o ganho do \gls{HyDE} sobre a busca densa é estatisticamente confiável: +0,039, intervalo de 95\% de 0,013 a 0,066, p = 0,005 (teste t). Com o Contriever, o ganho aponta na mesma direção, mas não é significativo a 5\%: +0,028, intervalo de $-$0,003 a 0,057, p = 0,070. Em 181 das 300 consultas o Contriever empata entre a busca densa e o \gls{HyDE}, e por isso a média se move pouco.
+
+\begin{table}[h!]
+	\centering
+	\Caption{\label{tab:signif-scifact} Testes pareados na SciFact (diferença em nDCG@10)}
+	\UFCtab{}{
+		{\small
+		\begin{tabular}{lccccc}
+			\toprule
+			\textbf{Comparação} & \textbf{Dif.} & \textbf{IC 95\%} & \textbf{p (t)} & \textbf{p (W)} & \textbf{M/P/E} \\
+			\midrule \midrule
+			HyDE Contriever $-$ Denso & +0,028 & [$-$0,003; 0,057] & 0,070 & 0,100 & 69/50/181 \\
+			HyDE Contriever $-$ BM25 & +0,025 & [$-$0,013; 0,063] & 0,210 & 0,188 & 70/69/161 \\
+			HyDE mE5 $-$ Denso & +0,039 & [0,013; 0,066] & 0,005 & 0,009 & 61/42/197 \\
+			HyDE mE5 $-$ BM25 & +0,064 & [0,025; 0,104] & 0,002 & 0,003 & 79/59/162 \\
+			\bottomrule
+		\end{tabular}}
+	}{
+		\Fonte{elaborado pelo autor (2026). W: Wilcoxon. M/P/E: consultas em que o primeiro método foi melhor, pior ou empatou.}
+	}
+\end{table}
 
 \section{Estudos de Ablação}
 \label{sec:resultados-ablacoes}
 
-% TODO: Inserir dados de ablacoes_baseline_scifact.csv (1 a 8 passagens; com consulta vs sem consulta) e discutir o ponto ótimo (4 passagens com mE5-small: nDCG@10 = 0,716).
-...
+A Figura \ref{fig:ablacoes} mostra o \gls{nDCG}@10 do \gls{HyDE} de 1 a 8 passagens, com e sem o vetor da consulta na média. Há três pontos principais.
+
+\begin{figure}[h!]
+	\centering
+	\Caption{\label{fig:ablacoes} Efeito do número de passagens e da consulta na média (SciFact)}
+	\UFCfig{}{
+		\includegraphics[width=\textwidth]{figuras/figura1_ablacoes.png}
+	}{
+		\Fonte{elaborado pelo autor (2026). A linha tracejada é a busca densa simples.}
+	}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{A consulta precisa entrar na média.} Só com as passagens, o \gls{HyDE} com 1 passagem fica pior que a busca densa ($-$0,056 no Contriever e $-$0,061 no mE5, com intervalos abaixo de zero). Com 4 passagens e sem a consulta, a diferença some (+0,006 e +0,011). Passagens de um \gls{LLM} pequeno, sozinhas, não bastam, e a consulta ancora o vetor. A diferença entre as duas versões diminui com mais passagens: com 8 passagens, o mE5 tem 0,701 com a consulta e 0,696 sem ela.
+    \item \textbf{Mais passagens não ajudam depois de 2 a 4.} No mE5 o ganho sobe de +0,019 (1 passagem) até +0,039 (4 passagens) e depois cai para +0,020 a +0,027 com 5 a 8 passagens. Com 8 passagens o intervalo de confiança contém o zero. No Contriever o ganho é estável, entre +0,027 e +0,036, e as diferenças entre números de passagens estão dentro do ruído.
+    \item \textbf{O melhor ponto deve ser lido com cautela.} Testamos 32 configurações, e o 0,716 do mE5 com 4 passagens é o pico da curva. Parte do ganho pode ser sorte da amostra.
+\end{enumerate}
 
 \section{Avaliação em Língua Portuguesa no Subconjunto do Quati}
 \label{sec:resultados-quati}
 
-% TODO: Inserir tabela com resultados_quati_subconjunto.csv e significancia_quati_subconjunto.csv. Discutir HyDE-PT (0,5728) vs HyDE-EN-instr (0,5347) vs Denso (0,5276) vs BM25 (0,4255), ressaltando que o subconjunto não é diretamente comparável aos números absolutos do artigo do Quati.
-...
+No Quati, o \gls{HyDE} com o \textit{prompt} em português (HyDE-PT) elevou o \gls{nDCG}@10 de 0,528 para 0,573 (+0,045). O \gls{HyDE} com a instrução em inglês (HyDE-EN-instr) quase não mudou o resultado da busca densa (+0,007). A Tabela \ref{tab:quati} mostra os valores e a Tabela \ref{tab:signif-quati} mostra os testes pareados.
+
+\begin{table}[h!]
+	\centering
+	\Caption{\label{tab:quati} Resultados no subconjunto do Quati (49 consultas, 21.843 documentos)}
+	\UFCtab{}{
+		{\small
+		\begin{tabular}{lcccc}
+			\toprule
+			\textbf{Método} & \textbf{nDCG@10} & \textbf{Recall@100} & \textbf{Busca (s)} & \textbf{Geração (s)} \\
+			\midrule \midrule
+			BM25 & 0,426 & 0,727 & 13,5 & -- \\
+			Denso (mE5-small) & 0,528 & 0,903 & 189,8 & -- \\
+			HyDE-EN-instr (mE5-small) & 0,535 & 0,931 & 0,9 & 46,9 \\
+			HyDE-PT (mE5-small) & \textbf{0,573} & 0,924 & 0,9 & 49,7 \\
+			\bottomrule
+		\end{tabular}}
+	}{
+		\Fonte{elaborado pelo autor (2026). O HyDE usa 4 passagens por consulta. O tempo de busca do denso inclui codificar o corpus.}
+	}
+\end{table}
+
+\begin{table}[h!]
+	\centering
+	\Caption{\label{tab:signif-quati} Testes pareados no Quati (diferença em nDCG@10)}
+	\UFCtab{}{
+		{\small
+		\begin{tabular}{lccccc}
+			\toprule
+			\textbf{Comparação} & \textbf{Dif.} & \textbf{IC 95\%} & \textbf{p (t)} & \textbf{p (W)} & \textbf{M/P/E} \\
+			\midrule \midrule
+			HyDE-PT $-$ Denso & +0,045 & [0,003; 0,084] & 0,034 & 0,012 & 33/15/1 \\
+			HyDE-PT $-$ BM25 & +0,147 & [0,073; 0,223] & 0,0003 & 0,0005 & 35/13/1 \\
+			HyDE-EN-instr $-$ Denso & +0,007 & [$-$0,033; 0,042] & 0,716 & 0,259 & 26/22/1 \\
+			HyDE-EN-instr $-$ BM25 & +0,109 & [0,034; 0,186] & 0,007 & 0,004 & 33/15/1 \\
+			HyDE-PT $-$ HyDE-EN-instr & +0,038 & [0,019; 0,058] & 0,0004 & 0,001 & 30/17/2 \\
+			\bottomrule
+		\end{tabular}}
+	}{
+		\Fonte{elaborado pelo autor (2026). W: Wilcoxon. M/P/E: consultas em que o primeiro método foi melhor, pior ou empatou.}
+	}
+\end{table}
+
+O \textit{prompt} em português foi melhor que o \textit{prompt} com instrução em inglês, com folga (+0,038, p = 0,0004). O ganho do HyDE-PT sobre a busca densa passa no teste a 5\% (p = 0,034), mas o intervalo de confiança quase chega a zero. Esse é o resultado mais frágil do trabalho: com a correção de Bonferroni para 5 comparações, o limite seria p = 0,01, e esse ganho não passaria.
 
 \section{Análise Qualitativa e Demonstração na Aplicação Web}
 \label{sec:analise-qualitativa}
 
-% TODO: Apresentar exemplos qualitativos dos notebooks (casos em que o HyDE melhora e casos em que piora) e capturas/observações da interface Gradio (latência de ~8 s na T4 vs >300 s em CPU).
-...
+Dois exemplos do Quati, com o \textit{prompt} em português, mostram quando o método ajuda e quando atrapalha. Na consulta sobre por que os anos 80 são considerados a ``década perdida'' no Brasil, o \gls{nDCG}@10 foi de 0,34 para 0,64 (+0,30). A passagem gerada tinha erros, como uma ``crise do petróleo'' com falhas da Eletrobrás, mas usou o vocabulário do tema, e a busca encontrou passagens relevantes. Na consulta sobre as opções de seguro da Essor Seguros, o resultado piorou em 0,45. O \gls{LLM} não conhece a empresa e inventou planos de seguro, e o vetor da consulta se afastou dos documentos certos. No total, o HyDE-PT foi melhor que a busca densa em 33 das 49 consultas e pior em 15.
+
+Na SciFact, a primeira consulta (``0-dimensional biomaterials show inductive properties'') é um caso em que o \gls{HyDE} não ajudou: o \gls{LLM} respondeu que a afirmação não tem base científica, em vez de escrever um texto de apoio, e nenhum método trouxe o documento correto entre os 3 primeiros.
+
+Na aplicação web, uma busca com \gls{HyDE} levou 7,5 s em uma GPU T4, contra 0,02 s da busca densa, e gerar a resposta levou mais 7,9 s. Esses tempos vêm de uma única consulta de teste. O app mostra esse custo ao vivo.
+
+\section{Discussão}
+\label{sec:discussao}
+
+A tendência do artigo original se confirma: o \gls{HyDE} aumentou a média do \gls{nDCG}@10 nos dois encoders, mesmo com um \gls{LLM} de 1,5 bilhão de parâmetros. Os números absolutos não são comparáveis, porque dependem do \gls{LLM} e do número de passagens. Na SciFact, o artigo reporta \gls{nDCG}@10 de 64,9 para o Contriever, 69,1 para o \gls{HyDE} e 67,9 para o Contriever ajustado com dados rotulados \cite{gao2022hyde}. O nosso Contriever denso (0,649) bate com o valor dele, e o nosso \gls{HyDE} com Contriever (0,677) fica abaixo do 69,1 do artigo, que usa um \gls{LLM} bem maior (\texttt{text-davinci-003}). O mE5 não aparece no artigo, e por isso não o comparamos.
+
+O artigo testa o \gls{HyDE} em quatro línguas (suaíli, coreano, japonês e bengali) com o mContriever, e não testa o português. Os valores dele usam outra métrica (MRR@100), então não comparamos os números. No nosso subconjunto do Quati, o \gls{HyDE} com \textit{prompt} em português melhorou o resultado. Uma explicação possível é que o \gls{LLM} pequeno segue melhor a instrução quando ela está na língua do texto pedido. Não conferimos em que língua o \gls{LLM} escreveu as passagens, então isso é uma hipótese.
+
+Os dois exemplos do Quati mostram o limite que o artigo aponta: a passagem gerada pode ser falsa. Quando o \gls{LLM} conhece o tema, os erros de detalhe não impedem o ganho. Quando ele não conhece, o resultado piora. O custo também conta: o \gls{HyDE} exige uma geração por consulta.
