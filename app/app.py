@@ -14,9 +14,11 @@ CSS = """
 <style>
 .cards{display:flex;flex-direction:column;gap:10px}
 .card{border:1px solid #d9d9d9;border-radius:10px;padding:10px 14px;background:#fff;color:#222}
+.card, .card *{color:#222 !important}
 .card .t{font-weight:600;margin:0 0 4px 0}
-.card .m{font-size:12px;color:#666;margin-bottom:6px}
+.card .m{font-size:12px;color:#666 !important;margin-bottom:6px}
 .card .x{font-size:14px;line-height:1.45}
+.hip, .hip *{color:#222 !important}
 .badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;margin-left:6px;font-weight:600}
 .novo{background:#dff5e3;color:#14602a}
 .saiu{background:#fdeacc;color:#7a4a00}
